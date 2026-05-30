@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<div class="background-orb orb-a"></div>
+<div class="background-orb orb-b"></div>
+
+<main class="page-shell">
+    <nav class="top-nav">
+        <a class="brand" th:href="@{/}">SmartBank</a>
+        <div class="nav-links">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/platform}">Platform</a>
+            <a href="#accounts">Accounts</a>
+            <a href="#activity">Activity</a>
+        </div>
+    </nav>
+
+    <section class="hero hero-home">
+        <div>
+            <span class="eyebrow">Client Banking Space</span>
+            <h1 th:text="${user.name}">Ahmed Ben Ali</h1>
+            <p class="hero-copy">This page gives the client direct visibility into personal profile data, total balance, products, loan decisions, and recent operations.</p>
+            <div class="profile-lines">
+                <span th:text="${user.email}">ahmed@bankdemo.com</span>
+                <span th:text="${user.role}">CLIENT</span>
+                <span th:text="${user.nationalId}">AA123456</span>
+            </div>
+        </div>
+        <div class="hero-panel">
+            <div class="metric-card">
+                <span>Total Balance</span>
+                <strong th:text="${totalBalance}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Accounts</span>
+                <strong th:text="${#lists.size(accounts)}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Loans</span>
+                <strong th:text="${#lists.size(loans)}">0</strong>
+            </div>
+            <div class="metric-card alert-card">
+                <span>Alerts</span>
+                <strong th:text="${#lists.size(alerts)}">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="platform-strip">
+        <article class="feature-banner">
+            <h2 th:text="${primaryOffer.title()}">Savings Plus Upgrade</h2>
+            <p th:text="${primaryOffer.description()}">This client can activate a smarter savings package.</p>
+        </article>
+        <article class="feature-banner">
+            <h2>Deposit Email Notifications</h2>
+            <p>When money enters the account as a deposit, the platform can send a direct email confirmation to the client.</p>
+        </article>
+    </section>
+
+    <section class="offers-section">
+        <div class="section-title">
+            <h2>Personalized Offers</h2>
+            <p>Offers are generated from the client activity and financial profile.</p>
+        </div>
+        <div class="offers-grid">
+            <article class="offer-card" th:each="offer : ${offers}">
+                <span class="offer-category" th:text="${offer.category()}">CAR_LEASE</span>
+                <h3 th:text="${offer.title()}">Smart Car Lease</h3>
+                <p th:text="${offer.description()}">Vehicle leasing offer.</p>
+                <small th:text="${offer.eligibilityNote()}">Recommended for stable account funding.</small>
+            </article>
+        </div>
+    </section>
+
+    <section class="tables-grid">
+        <article class="panel" id="accounts">
+            <div class="panel-header">
+                <h2>Accounts</h2>
+                <span th:text="${#lists.size(accounts) + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Type</th>
+                        <th>Balance</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td th:text="${account.accountNumber}">ACC-001</td>
+                        <td th:text="${account.accountType}">SAVINGS</td>
+                        <td th:text="${account.balance}">25000</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Loans</h2>
+                <span th:text="${#lists.size(loans) + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Amount</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="loan : ${loans}">
+                        <td th:text="${loan.amount}">40000</td>
+                        <td th:text="${loan.creditScore}">72</td>
+                        <td th:text="${loan.status}">APPROVED</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel wide" id="activity">
+            <div class="panel-header">
+                <h2>Recent Transactions</h2>
+                <span th:text="${#lists.size(transactions) + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Beneficiary</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="transaction : ${transactions}">
+                        <td th:text="${transaction.id}">1</td>
+                        <td th:text="${transaction.type}">DEPOSIT</td>
+                        <td th:text="${transaction.amount}">1500</td>
+                        <td th:text="${transaction.beneficiaryName}">Salary</td>
+                        <td th:text="${#temporals.format(transaction.transactionDate, 'yyyy-MM-dd HH:mm')}">2026-04-24 10:00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel wide">
+            <div class="panel-header">
+                <h2>Fraud Alerts</h2>
+                <span th:text="${#lists.size(alerts) + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="alert : ${alerts}">
+                        <td th:text="${alert.id}">1</td>
+                        <td th:text="${alert.reason}">High transaction amount detected</td>
+                        <td th:text="${alert.status}">OPEN</td>
+                        <td th:text="${#temporals.format(alert.createdAt, 'yyyy-MM-dd HH:mm')}">2026-04-24 14:00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

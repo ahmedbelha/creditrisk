@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Banking System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<div class="background-orb orb-a"></div>
+<div class="background-orb orb-b"></div>
+
+<main class="page-shell">
+    <nav class="top-nav">
+        <a class="brand" th:href="@{/}">SmartBank</a>
+        <div class="nav-links">
+            <a th:href="@{/}">Home</a>
+            <a href="#operations">Operations</a>
+            <a href="#offers">Offers</a>
+            <a href="#data">Data</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <span class="eyebrow">Smart Banking System</span>
+            <h1>Loan approval and fraud detection in one Java dashboard.</h1>
+            <p class="hero-copy">
+                This interface lets you present the full project flow: create clients, open bank accounts,
+                evaluate loans, record transactions, and detect suspicious activity.
+            </p>
+            <p class="hero-subcopy" th:text="${platformTagline}">
+                Email alerts, loan intelligence, and personalized offers in one Java banking platform.
+            </p>
+        </div>
+        <div class="hero-panel">
+            <div class="metric-card">
+                <span>Total Users</span>
+                <strong th:text="${totalUsers}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Bank Accounts</span>
+                <strong th:text="${totalAccounts}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Loan Files</span>
+                <strong th:text="${totalLoans}">0</strong>
+            </div>
+            <div class="metric-card alert-card">
+                <span>Fraud Alerts</span>
+                <strong th:text="${totalAlerts}">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="platform-strip">
+        <article class="feature-banner">
+            <h2>Real-Time Deposit Notifications</h2>
+            <p>Each deposit can trigger an automatic email confirmation to the client when SMTP is configured.</p>
+        </article>
+        <article class="feature-banner">
+            <h2>Smart Offer Engine</h2>
+            <p>Study loan and car lease offers are recommended from balance and account activity.</p>
+        </article>
+    </section>
+
+    <p class="flash-message" th:if="${message}" th:text="${message}"></p>
+
+    <section class="form-grid" id="operations">
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Create Client</h2>
+                <span>Banking Core</span>
+            </div>
+            <form th:action="@{/users}" method="post" class="data-form">
+                <label>
+                    Full Name
+                    <input type="text" name="name" required>
+                </label>
+                <label>
+                    Email
+                    <input type="email" name="email" required>
+                </label>
+                <label>
+                    Role
+                    <input type="text" name="role" value="CLIENT" required>
+                </label>
+                <label>
+                    National ID
+                    <input type="text" name="nationalId" required>
+                </label>
+                <button type="submit">Add User</button>
+                <div class="form-errors" th:if="${#fields.hasErrors('userForm.*')}">
+                    <p th:each="error : ${#fields.errors('userForm.*')}" th:text="${error}"></p>
+                </div>
+            </form>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Create Account</h2>
+                <span>Account Module</span>
+            </div>
+            <form th:action="@{/accounts}" method="post" class="data-form">
+                <label>
+                    User
+                    <select name="userId" required>
+                        <option value="">Select user</option>
+                        <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name + ' (#' + user.id + ')'}"></option>
+                    </select>
+                </label>
+                <label>
+                    Account Type
+                    <select name="accountType" required>
+                        <option th:each="type : ${accountTypes}" th:value="${type}" th:text="${type}"></option>
+                    </select>
+                </label>
+                <label>
+                    Initial Balance
+                    <input type="number" name="initialBalance" min="0" step="0.01" required>
+                </label>
+                <button type="submit">Open Account</button>
+                <div class="form-errors" th:if="${#fields.hasErrors('accountForm.*')}">
+                    <p th:each="error : ${#fields.errors('accountForm.*')}" th:text="${error}"></p>
+                </div>
+            </form>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Evaluate Loan</h2>
+                <span>Approval Engine</span>
+            </div>
+            <form th:action="@{/loans}" method="post" class="data-form">
+                <label>
+                    User
+                    <select name="userId" required>
+                        <option value="">Select user</option>
+                        <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.name + ' (#' + user.id + ')'}"></option>
+                    </select>
+                </label>
+                <label>
+                    Amount
+                    <input type="number" name="amount" min="0" step="0.01" required>
+                </label>
+                <label>
+                    Duration (Months)
+                    <input type="number" name="durationMonths" min="1" required>
+                </label>
+                <label>
+                    Monthly Income
+                    <input type="number" name="monthlyIncome" min="0" step="0.01" required>
+                </label>
+                <button type="submit">Evaluate Loan</button>
+                <div class="form-errors" th:if="${#fields.hasErrors('loanForm.*')}">
+                    <p th:each="error : ${#fields.errors('loanForm.*')}" th:text="${error}"></p>
+                </div>
+            </form>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Record Transaction</h2>
+                <span>Fraud Monitor</span>
+            </div>
+            <form th:action="@{/transactions}" method="post" class="data-form">
+                <label>
+                    Account
+                    <select name="accountId" required>
+                        <option value="">Select account</option>
+                        <option th:each="account : ${accounts}" th:value="${account.id}" th:text="${account.accountNumber + ' - ' + account.user.name}"></option>
+                    </select>
+                </label>
+                <label>
+                    Transaction Type
+                    <select name="type" required>
+                        <option th:each="type : ${transactionTypes}" th:value="${type}" th:text="${type}"></option>
+                    </select>
+                </label>
+                <label>
+                    Amount
+                    <input type="number" name="amount" min="0" step="0.01" required>
+                </label>
+                <label>
+                    Beneficiary
+                    <input type="text" name="beneficiaryName" placeholder="SELF or receiver name">
+                </label>
+                <label class="checkbox-row">
+                    <input type="checkbox" name="trustedBeneficiary">
+                    Trusted beneficiary
+                </label>
+                <button type="submit">Save Transaction</button>
+                <div class="form-errors" th:if="${#fields.hasErrors('transactionForm.*')}">
+                    <p th:each="error : ${#fields.errors('transactionForm.*')}" th:text="${error}"></p>
+                </div>
+            </form>
+        </article>
+    </section>
+
+    <section class="offers-section" id="offers">
+        <div class="section-title">
+            <h2>Recommended Banking Offers</h2>
+            <p>These products make the platform feel like a real smart-banking workspace instead of simple CRUD.</p>
+        </div>
+        <div class="offers-grid">
+            <article class="offer-card" th:each="offer : ${featuredOffers}">
+                <span class="offer-category" th:text="${offer.category()}">STUDY_LOAN</span>
+                <h3 th:text="${offer.title()}">Student Success Loan</h3>
+                <p th:text="${offer.description()}">Flexible financing for tuition fees.</p>
+                <small th:text="${offer.eligibilityNote()}">Recommended because this profile shows regular incoming money.</small>
+            </article>
+        </div>
+    </section>
+
+    <section class="tables-grid" id="data">
+        <article class="panel wide">
+            <div class="panel-header">
+                <h2>Clients</h2>
+                <span th:text="${totalUsers + ' records'}">0 records</span>
+            </div>
+            <div class="client-card-grid compact">
+                <a class="client-card mini" th:each="user : ${users}" th:href="@{'/clients/' + ${user.id}}">
+                    <span class="client-role" th:text="${user.role}">CLIENT</span>
+                    <h3 th:text="${user.name}">Ahmed Ben Ali</h3>
+                    <p th:text="${user.email}">ahmed@bankdemo.com</p>
+                </a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>National ID</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}">1</td>
+                        <td th:text="${user.name}">Ahmed</td>
+                        <td th:text="${user.email}">ahmed@test.com</td>
+                        <td th:text="${user.role}">CLIENT</td>
+                        <td th:text="${user.nationalId}">AA123456</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Accounts</h2>
+                <span th:text="${totalAccounts + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Number</th>
+                        <th>Type</th>
+                        <th>Balance</th>
+                        <th>Owner</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="account : ${accounts}">
+                        <td th:text="${account.accountNumber}">ACC-001</td>
+                        <td th:text="${account.accountType}">SAVINGS</td>
+                        <td th:text="${account.balance}">20000</td>
+                        <td th:text="${account.user.name}">Ahmed</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel">
+            <div class="panel-header">
+                <h2>Loans</h2>
+                <span th:text="${totalLoans + ' records'}">0 records</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Amount</th>
+                        <th>Score</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="loan : ${loans}">
+                        <td th:text="${loan.user.name}">Ahmed</td>
+                        <td th:text="${loan.amount}">50000</td>
+                        <td th:text="${loan.creditScore}">78</td>
+                        <td>
+                            <span class="status-pill"
+                                  th:classappend="${loan.status.name() == 'APPROVED'} ? ' approved' : (${loan.status.name() == 'REJECTED'} ? ' rejected' : ' pending')"
+                                  th:text="${loan.status}">APPROVED</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel wide">
+            <div class="panel-header">
+                <h2>Transactions</h2>
+                <span>Live banking activity</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Beneficiary</th>
+                        <th>Trusted</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="transaction : ${transactions}">
+                        <td th:text="${transaction.id}">1</td>
+                        <td th:text="${transaction.account.accountNumber}">ACC-001</td>
+                        <td th:text="${transaction.type}">TRANSFER</td>
+                        <td th:text="${transaction.amount}">15000</td>
+                        <td th:text="${transaction.beneficiaryName}">Receiver</td>
+                        <td th:text="${transaction.trustedBeneficiary ? 'Yes' : 'No'}">No</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+
+        <article class="panel wide">
+            <div class="panel-header">
+                <h2>Fraud Alerts</h2>
+                <span th:text="${totalAlerts + ' detected'}">0 detected</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Transaction ID</th>
+                        <th>Created At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="alert : ${alerts}">
+                        <td th:text="${alert.id}">1</td>
+                        <td th:text="${alert.reason}">High transaction amount detected</td>
+                        <td>
+                            <span class="status-pill rejected" th:text="${alert.status}">OPEN</span>
+                        </td>
+                        <td th:text="${alert.transaction.id}">2</td>
+                        <td th:text="${#temporals.format(alert.createdAt, 'yyyy-MM-dd HH:mm')}">2026-04-24 14:00</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    </section>
+</main>
+</body>
+</html>

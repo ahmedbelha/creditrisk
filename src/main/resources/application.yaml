@@ -1,0 +1,44 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: creditrisk
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/creditrisk_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        "[format_sql]": true
+        dialect: org.hibernate.dialect.MySQLDialect
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+
+app:
+  vehicle-images:
+    # Absolute path wins when VEHICLE_IMAGES_PATH env var is set.
+    # The relative fallback "uploads/cars" is resolved at runtime against
+    # user.dir (JVM working directory) inside VehicleService, so it always
+    # points to the correct folder regardless of how the app is launched.
+    path: ${VEHICLE_IMAGES_PATH:uploads/cars}
+  mail:
+    from: ${MAIL_FROM:${MAIL_USERNAME:no-reply@compassbank.local}}
+  email-verification:
+    base-url: ${EMAIL_VERIFICATION_BASE_URL:http://localhost:8080/api/auth/verify-email}
+    expiry-hours: ${EMAIL_VERIFICATION_EXPIRY_HOURS:24}

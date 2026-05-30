@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Banking Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+<body>
+<div class="background-orb orb-a"></div>
+<div class="background-orb orb-b"></div>
+
+<main class="page-shell">
+    <nav class="top-nav">
+        <a class="brand" th:href="@{/}">SmartBank</a>
+        <div class="nav-links">
+            <a href="#about">About</a>
+            <a href="#services">Services</a>
+            <a href="#clients">Clients</a>
+            <a th:href="@{/platform}">Platform</a>
+        </div>
+    </nav>
+
+    <section class="hero hero-home" id="about">
+        <div>
+            <span class="eyebrow">Digital Banking Platform</span>
+            <h1>Modern banking for accounts, loans, alerts, and client visibility.</h1>
+            <p class="hero-copy" th:text="${platformTagline}">
+                A smart digital bank for client onboarding, account visibility, loan analysis, alerts, and targeted product offers.
+            </p>
+            <div class="hero-actions">
+                <a class="primary-link" th:href="@{/platform}">Open Operations Platform</a>
+                <a class="secondary-link" href="#clients">See Client Portals</a>
+            </div>
+        </div>
+        <div class="hero-panel">
+            <div class="metric-card">
+                <span>Clients</span>
+                <strong th:text="${totalUsers}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Accounts</span>
+                <strong th:text="${totalAccounts}">0</strong>
+            </div>
+            <div class="metric-card">
+                <span>Loans</span>
+                <strong th:text="${totalLoans}">0</strong>
+            </div>
+            <div class="metric-card alert-card">
+                <span>Fraud Alerts</span>
+                <strong th:text="${totalAlerts}">0</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="platform-strip" id="services">
+        <article class="feature-banner">
+            <h2>Client Account Visibility</h2>
+            <p>Each user can view personal information, account balances, transactions, and loan decisions from a dedicated portal page.</p>
+        </article>
+        <article class="feature-banner">
+            <h2>Smart Banking Products</h2>
+            <p>Study loan and car lease offers are suggested from account activity, while deposits can trigger email notifications.</p>
+        </article>
+    </section>
+
+    <section class="offers-section">
+        <div class="section-title">
+            <h2>Featured Products</h2>
+            <p>These offers help the platform look like a real retail-banking portal, not just a technical backend.</p>
+        </div>
+        <div class="offers-grid">
+            <article class="offer-card" th:each="offer : ${featuredOffers}">
+                <span class="offer-category" th:text="${offer.category()}">STUDY_LOAN</span>
+                <h3 th:text="${offer.title()}">Student Success Loan</h3>
+                <p th:text="${offer.description()}">Flexible financing for tuition and educational expenses.</p>
+                <small th:text="${offer.eligibilityNote()}">Offer logic based on client profile strength.</small>
+            </article>
+        </div>
+    </section>
+
+    <section class="panel wide" id="clients">
+        <div class="panel-header">
+            <h2>Client Portals</h2>
+            <span>Select a user</span>
+        </div>
+        <div class="client-card-grid">
+            <a class="client-card" th:each="user : ${users}" th:href="@{'/clients/' + ${user.id}}">
+                <span class="client-role" th:text="${user.role}">CLIENT</span>
+                <h3 th:text="${user.name}">Ahmed Ben Ali</h3>
+                <p th:text="${user.email}">ahmed@bankdemo.com</p>
+                <strong>Open Personal Banking Space</strong>
+            </a>
+        </div>
+        <p class="empty-state" th:if="${#lists.isEmpty(users)}">Create the first client in the platform page to unlock the personal portal pages.</p>
+    </section>
+</main>
+</body>
+</html>
